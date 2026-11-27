@@ -185,7 +185,12 @@ code = code.replace(anchor,
 open(f, 'w', encoding='utf-8').write(code)
 print("  [+] added susfs_init() + susfs_ksu_resolve_sids() calls in kernelsu_init")
 PY
-
+# --- 3b) KSUN v3.4.x: rename its internal ksu_handle_execveat_sucompat ---
+if grep -rqw ksu_handle_execveat_sucompat "$KSUN_DIR/kernel"; then
+  grep -rlw ksu_handle_execveat_sucompat "$KSUN_DIR/kernel" | xargs sed -i 's/\bksu_handle_execveat_sucompat\b/ksun_handle_execveat_sucompat/g'
+  ! grep -rqw ksu_handle_execveat_sucompat "$KSUN_DIR/kernel" || { echo "[!] KSUN sucompat rename failed"; exit 1; }
+  echo "  [+] renamed KSUN ksu_handle_execveat_sucompat -> ksun_handle_execveat_sucompat"
+fi
 echo "[*] === KERNEL SIDE (peridot) ==="
 
 # --- 4) copy susfs fs-side sources + headers ---
