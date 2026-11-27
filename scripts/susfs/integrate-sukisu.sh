@@ -10,7 +10,12 @@ KROOT="${3:?kernel root}"      # the peridot kernel tree
 
 P10="$S4K_DIR/kernel_patches/KernelSU/10_enable_susfs_for_ksu.patch"
 P50="$S4K_DIR/kernel_patches/50_add_susfs_in_gki-android14-6.1.patch"
-
+# --- 3b) KSUN v3.4.x: rename its internal ksu_handle_execveat_sucompat ---
+if grep -rqw ksu_handle_execveat_sucompat "$KSUN_DIR/kernel"; then
+  grep -rlw ksu_handle_execveat_sucompat "$KSUN_DIR/kernel" | xargs sed -i 's/\bksu_handle_execveat_sucompat\b/ksun_handle_execveat_sucompat/g'
+  ! grep -rqw ksu_handle_execveat_sucompat "$KSUN_DIR/kernel" || { echo "[!] KSUN sucompat rename failed"; exit 1; }
+  echo "  [+] renamed KSUN ksu_handle_execveat_sucompat -> ksun_handle_execveat_sucompat"
+fi
 echo "[*] === DRIVER SIDE (KSUN) ==="
 
 # --- 1) Kconfig: append the susfs menu (extracted verbatim from upstream 10_) ---
@@ -192,12 +197,7 @@ code = code[:m.start()] + inject + code[m.end():]
 open(f, 'w', encoding='utf-8').write(code)
 print("  [+] added susfs_init() + susfs_ksu_resolve_sids() calls in kernelsu_init")
 PY
-# --- 3b) KSUN v3.4.x: rename its internal ksu_handle_execveat_sucompat ---
-if grep -rqw ksu_handle_execveat_sucompat "$KSUN_DIR/kernel"; then
-  grep -rlw ksu_handle_execveat_sucompat "$KSUN_DIR/kernel" | xargs sed -i 's/\bksu_handle_execveat_sucompat\b/ksun_handle_execveat_sucompat/g'
-  ! grep -rqw ksu_handle_execveat_sucompat "$KSUN_DIR/kernel" || { echo "[!] KSUN sucompat rename failed"; exit 1; }
-  echo "  [+] renamed KSUN ksu_handle_execveat_sucompat -> ksun_handle_execveat_sucompat"
-fi
+
 echo "[*] === KERNEL SIDE (peridot) ==="
 
 # --- 4) copy susfs fs-side sources + headers ---
