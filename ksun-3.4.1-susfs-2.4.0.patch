@@ -1,0 +1,19 @@
+diff --git a/scripts/ci/pins.env b/scripts/ci/pins.env
+index c947fdcac..ed14ff235 100644
+--- a/scripts/ci/pins.env
++++ b/scripts/ci/pins.env
+@@ -5,11 +5,11 @@
+ 
+ SUSFS_REPO=https://gitlab.com/simonpunk/susfs4ksu.git
+ SUSFS_BRANCH=gki-android14-6.1
+-SUSFS_PIN=4fc9c1898ea66f51847cdbc0d1473ea4ef525a70     # v2.3.0 (Aug 30: zygote_next umount mitigation, open_redirect hook refactor, sleepable static_key WARN fix)
+-SUSFS_EXPECT_VERSION=v2.3.0
++SUSFS_PIN=69b8e734920b8f9ed885ab8d112969719698e242     # v2.4.0 (android14-6.1 commit used by WildKernels v2.4.0-r1)
++SUSFS_EXPECT_VERSION=v2.4.0
+ 
+ KSUN_REPO=https://github.com/KernelSU-Next/KernelSU-Next
+-KSUN_TAG=v3.3.0
++KSUN_TAG=v3.4.1
+ 
+ SUKISU_REPO=https://github.com/SukiSU-Ultra/SukiSU-Ultra
+ SUKISU_BRANCH=susfs_new
