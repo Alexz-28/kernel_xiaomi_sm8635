@@ -1,8 +1,10 @@
-# TEMPORARY: fetch susfs4ksu (GitLab) and expose it as an artifact. Delete after use.
+# TEMPORARY: copy susfs4ksu (GitLab) into branch tmp-susfs-src. Delete after use.
 name: tmp fetch susfs
 on:
   push:
     branches: [ tmp-fetch-susfs ]
+permissions:
+  contents: write
 jobs:
   fetch:
     runs-on: ubuntu-24.04
@@ -11,12 +13,10 @@ jobs:
           set -euxo pipefail
           git clone -b gki-android14-6.1 https://gitlab.com/simonpunk/susfs4ksu.git s4k
           cd s4k
-          git log --format='%H %cd %s' -15 > ../log.txt
-          git log --format='%H %s' --all | grep -iE "v2\.[34]\.0" >> ../log.txt || true
-          git cat-file -t 69b8e734920b8f9ed885ab8d112969719698e242 >> ../log.txt || echo "PIN MISSING" >> ../log.txt
-          cd .. && tar -czf s4k.tgz --exclude=.git s4k log.txt
-          cat log.txt
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: susfs4ksu
-          path: s4k.tgz
+          { git log --format='%H %cd %s' -25; echo ---; git cat-file -t 69b8e734920b8f9ed885ab8d112969719698e242 || echo "PIN MISSING"; } > LOG.txt
+          cat LOG.txt
+          rm -rf .git
+          git init -q -b tmp-susfs-src
+          git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "susfs4ksu gki-android14-6.1 snapshot (TEMP)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-susfs-src
