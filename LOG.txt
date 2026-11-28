@@ -1,0 +1,27 @@
+f76b81f2a6bf98e4029cc0c823c054edbec29803 Sun Nov 15 03:34:16 2026 +0800 kernel: selinux_hide: use dedicated handlers for inode_setxattr
+7202c434be2a12511c4150fd8e5c8ca3069ce2dd Sun Nov 15 02:18:08 2026 +0800 kernel: Fix wrong header gate
+478e82c93f6b7c8f0e5a4bf231a542a99fdaf0d0 Sun Nov 15 00:25:43 2026 +0800 KernelSU: Sync with upstream
+e6dc76f5671835e71b733e8b2929a7b2406cb458 Sat Nov 14 13:39:35 2026 +0800 kernel: More fixes for selinux_hide
+342943dbef8a1e996354fd94be4a98f4d556f3df Sat Nov 14 01:14:06 2026 +0800 kernel & ksu_susfs: Add sus_path_uid_filter feature
+69b8e734920b8f9ed885ab8d112969719698e242 Mon Nov 9 22:13:58 2026 +0800 KernelSU: Sync with upstream
+a2165b6f875b73e2f87d3c6f12814efac8de061d Sun Nov 8 15:48:45 2026 +0800 Bump version to 2.4.0
+4a280f0192fe47e5951d370163551cffec7dd3f8 Sun Nov 8 15:47:16 2026 +0800 Revert "Bump version to 2.4.0"
+75deef71744e70c9e4fb46ff93d2b3208464d47e Sun Nov 8 15:22:10 2026 +0800 Bump version to 2.4.0
+5f85e6e7838a54ad363de5749d33361a5da2316b Sat Nov 7 00:37:02 2026 +0800 kernel: ratelimit on logging sus selinux type and rule
+c00a4d7a2e989d7cd21064157fdfb5b95538e6fe Sat Nov 7 00:15:39 2026 +0800 KernelSU: Sync with upstream
+a0ac906915c8a8d50d474dfb3cae478ef32edc1a Mon Nov 2 01:26:17 2026 +0800 kernel: priority_uid_filter: Add extra flag O_NOATIME with filp_open() to avoid updating the inode atime.
+f06acf72383fec11f76d4ea67b9c498db5dfc9f5 Mon Nov 2 01:06:27 2026 +0800 kernel & KernelSU: Make priority_uid_filter as new feature
+4afc5fb393634bd515b3d27a6ec5921f15aaeb54 Sun Nov 1 23:08:33 2026 +0800 KernelSU: Sync with upstream
+0d5b1ceb4ca4cddbe59d04233f4425a83030aa71 Sun Nov 1 14:28:51 2026 +0800 kernel: priority_uid_filter: Refactor uid parser
+378b867a42d06f653012202797c959296d420a51 Sun Nov 1 11:28:02 2026 +0800 kernel: selinux_hide: Revert to the safer hash mechanism and full tuple comparison.
+59a0ce06d7574c8d31695acf9c0ad24410784f30 Sun Nov 1 03:24:02 2026 +0800 kernel & KernelSU: Remove unused code
+13b554130c7c62250315bd0f8eb3fa925b8a663e Sat Oct 31 22:30:05 2026 +0800 KernelSU: Sync with upstream
+83b341e83cac16a57a8e558861121cddc5e21e20 Sat Oct 31 21:47:54 2026 +0800 kernel & KernelSU: Refactor selinux_hide(experimental, partially done)
+ee155a1ad4219804a7c54cb39dd4fa1b5c2a3fa4 Thu Oct 29 22:53:24 2026 +0800 KernelSU: Fix compiler error
+8b25990241174fe88d2131a9929e36b5e5ffb1d0 Tue Oct 27 20:50:15 2026 +0800 kernel & Kernel: priority uid filter: Fix UAF bugs and worker not able to run
+27e0a0e42745991ba09d6f96a97bf4b83f41a012 Sat Oct 24 19:44:31 2026 +0800 kernel & KernelSU: Sync with upstream
+08066faea18f809bc3260b00291a32d098b08c92 Sat Oct 24 17:57:55 2026 +0800 susfs: Add priority uid filter
+c27ebe93c68e953c248b11bb747ef220ea648373 Fri Oct 23 12:41:05 2026 +0800 Update README.md
+b57ed1998b82c4e3a2a81cdbf11172a560979c40 Mon Oct 19 23:59:56 2026 +0800 KernelSU: Sync with the official KernelSU main repo
+---
+commit
