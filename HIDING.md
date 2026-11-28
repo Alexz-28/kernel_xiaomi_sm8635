@@ -6,7 +6,7 @@ for hiding depends on the flavor:
 | Flavor | Kernel-side hiding |
 |---|---|
 | **KSUN** (plain) | None beyond the baseline rows below — relies on the userspace stack |
-| **KSUN + SUSFS**, **SukiSU-Ultra + SUSFS**, **ReSukiSU + SUSFS**, **Premium**, **KSUN + DroidSpaces** | **SUSFS v2.3.0** in-kernel: sus_path / sus_mount / sus_kstat / sus_map, `uname` + cmdline spoof, open-redirect, KSU/SUSFS symbol hiding. Configured from the manager's SUSFS page |
+| **KSUN + SUSFS**, **SukiSU-Nova + SUSFS**, **ReSukiSU + SUSFS**, **Premium**, **KSUN + DroidSpaces** | **SUSFS v2.4.0** in-kernel: sus_path / sus_mount / sus_kstat / sus_map, `uname` + cmdline spoof, open-redirect, KSU/SUSFS symbol hiding. Configured from the manager's SUSFS page |
 | **APatch** | APatch's own hiding; no SUSFS (that is a KSU-side patch) |
 
 **SELinux is real and enforcing** on every flavor. Nothing in this tree makes the
@@ -26,7 +26,7 @@ snapshot branch and was deliberately not carried into 2.7.)
 
 ## Userspace stack (flash on top, in order)
 
-1. **Zygisk provider** — ReZygisk (KernelSU-Next has none built in; SukiSU-Ultra ships one).
+1. **Zygisk provider** — ReZygisk (KernelSU-Next has none built in; SukiSU-Nova ships one).
 2. **Shamiko** — hides root/mounts from apps.
    - Add target apps to the manager's **deny list**, but leave **"Enforce Deny List" OFF**.
      Shamiko does the hiding; enabling both makes it worse.

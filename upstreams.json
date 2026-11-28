@@ -20,15 +20,15 @@
     "name": "KernelSU-Next",
     "kind": "github-tags",
     "repo": "KernelSU-Next/KernelSU-Next",
-    "current": "v3.3.0",
+    "current": "v3.4.2",
     "pins_env": "KSUN_TAG"
   },
   "sukisu": {
-    "name": "SukiSU-Ultra (susfs_new)",
+    "name": "SukiSU-Nova (ex SukiSU-Ultra, main)",
     "kind": "github-branch",
-    "repo": "SukiSU-Ultra/SukiSU-Ultra",
-    "branch": "susfs_new",
-    "current": "278d822a4ebd214bcfd774b7910cb11cdc560bb9",
+    "repo": "SukiSU-Nova/SukiSU-Nova",
+    "branch": "main",
+    "current": "1439545f12bffe0263690ba862139b70ee5f20cf",
     "pins_env": "SUKISU_PIN"
   },
   "resukisu": {
@@ -36,7 +36,7 @@
     "kind": "github-branch",
     "repo": "ReSukiSU/ReSukiSU",
     "branch": "main",
-    "current": "0b4f56fd92bcc47a24bd4add8d7125239531c4f5",
+    "current": "99ff0a27ca5477180da6d70e7387b91b0a9aa5b7",
     "pins_env": "RESUKISU_PIN"
   },
   "susfs": {
@@ -44,8 +44,8 @@
     "kind": "gitlab-branch",
     "project": "simonpunk/susfs4ksu",
     "branch": "gki-android14-6.1",
-    "current": "4fc9c1898ea66f51847cdbc0d1473ea4ef525a70",
-    "note": "v2.3.0: zygote_next umount-inheritance mitigation, open_redirect hook moved to path_openat()/do_tmpfile()/do_o_path() for correct SRCU scope, a sleepable static_key WARN fix. The hand-port grafts susfs's CMD dispatch into the driver's reboot kprobe; a susfs bump can move the anchors, so scripts/susfs/integrate*.sh may need work.",
+    "current": "f76b81f2a6bf98e4029cc0c823c054edbec29803",
+    "note": "v2.4.0 (tip f76b81f2, Nov 15). The KSUN/SukiSU hand-ports drop susfs's fs/exec.c inline su/preinit hook and compile out the inline su branches in fs/{open,stat}.c: those drivers define ksu_su_compat_enabled as a bool, while susfs declares it a static_key_true (a mismatched static key corrupts memory at jump_label_init). ReSukiSU uses the full patch natively. A susfs bump can move the anchors, so scripts/susfs/integrate*.sh may need work.",
     "pins_env": "SUSFS_PIN"
   },
   "kernelpatch": {

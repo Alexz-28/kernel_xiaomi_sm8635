@@ -9,10 +9,10 @@
 #   plain                    no root (KABI baseline / bisect)
 #   ksun-plain               KernelSU-Next, no SUSFS
 #   ksun-susfs               KernelSU-Next + SUSFS (hand-port, integrate.sh)
-#   sukisu-susfs             SukiSU-Ultra + SUSFS   (integrate-sukisu.sh)
+#   sukisu-susfs             SukiSU-Nova (ex SukiSU-Ultra) + SUSFS   (integrate-sukisu.sh)
 #   ksun-susfs-droidspaces   KernelSU-Next + SUSFS + DroidSpaces
 #   resukisu-susfs           ReSukiSU + SUSFS (native driver, fs-side only)
-#   premium                  SukiSU-Ultra + SUSFS + DroidSpaces
+#   premium                  SukiSU-Nova + SUSFS + DroidSpaces
 #   apatch                   clean Image, patched post-build with KernelPatch
 #
 # The SUSFS/DroidSpaces integration scripts MODIFY TRACKED FILES (fs/*, kernel/*,
@@ -66,10 +66,10 @@ case "$FLAVOR" in
   plain)                  ZIPNAME=NoRoot;                                  LABEL="no root" ;;
   ksun-plain)             ROOT_ENGINE=ksun;    ZIPNAME=KSUN${KSUN_TAG#v};                        LABEL="KernelSU-Next ${KSUN_TAG}" ;;
   ksun-susfs)             ROOT_ENGINE=ksun;    SUSFS=shim; INTEGRATE=integrate.sh;        ZIPNAME=KSUN${KSUN_TAG#v}-SUSFS${SUSFS_EXPECT_VERSION#v};   LABEL="KernelSU-Next ${KSUN_TAG} + SUSFS ${SUSFS_EXPECT_VERSION}" ;;
-  sukisu-susfs)           ROOT_ENGINE=sukisu;  SUSFS=shim; INTEGRATE=integrate-sukisu.sh; ZIPNAME=SukiSU-Ultra-SUSFS${SUSFS_EXPECT_VERSION#v};        LABEL="SukiSU Ultra + SUSFS ${SUSFS_EXPECT_VERSION}" ;;
+  sukisu-susfs)           ROOT_ENGINE=sukisu;  SUSFS=shim; INTEGRATE=integrate-sukisu.sh; ZIPNAME=SukiSU-Nova-SUSFS${SUSFS_EXPECT_VERSION#v};         LABEL="SukiSU Nova + SUSFS ${SUSFS_EXPECT_VERSION}" ;;
   ksun-susfs-droidspaces) ROOT_ENGINE=ksun;    SUSFS=shim; INTEGRATE=integrate.sh; DROIDSPACES=1; ZIPNAME=KSUN${KSUN_TAG#v}-SUSFS${SUSFS_EXPECT_VERSION#v}-DroidSpaces; LABEL="KernelSU-Next + SUSFS + DroidSpaces" ;;
   resukisu-susfs)         ROOT_ENGINE=resukisu; SUSFS=native;                             ZIPNAME=ReSukiSU-SUSFS${SUSFS_EXPECT_VERSION#v};             LABEL="ReSukiSU + SUSFS ${SUSFS_EXPECT_VERSION}" ;;
-  premium)                ROOT_ENGINE=sukisu;  SUSFS=shim; INTEGRATE=integrate-sukisu.sh; DROIDSPACES=1; ZIPNAME=Premium-SukiSU-SUSFS-DroidSpaces; LABEL="Premium: SukiSU Ultra + SUSFS + DroidSpaces" ;;
+  premium)                ROOT_ENGINE=sukisu;  SUSFS=shim; INTEGRATE=integrate-sukisu.sh; DROIDSPACES=1; ZIPNAME=Premium-SukiSU-SUSFS-DroidSpaces; LABEL="Premium: SukiSU Nova + SUSFS + DroidSpaces" ;;
   apatch)                 APATCH=1;            ZIPNAME=APatch-KernelPatch${KP_VERSION};   LABEL="APatch / KernelPatch ${KP_VERSION}" ;;
   *) die "unknown flavor '$FLAVOR'" ;;
 esac
@@ -116,9 +116,12 @@ fetch_driver() {
           log "  [+] integrated SukiSU main commit ${c:0:10}"
         done
         git -C KernelSU branch -f main HEAD
-        local cnt; cnt=$(git -C KernelSU rev-list --count main)
-        log "  SukiSU count(main)=$cnt -> KSU_VERSION=$((40000 + cnt - 2815))"
-        [ $((40000 + cnt - 2815)) -gt 30000 ] || die "SukiSU version still low; count path broken"
+        local cnt base off; cnt=$(git -C KernelSU rev-list --count main)
+        # KSU_VERSION = VERSION_BASE + count(main) + VERSION_OFFSET (read from SukiSU's Kbuild)
+        base=$(sed -n 's/^VERSION_BASE[[:space:]]*:=[[:space:]]*\([0-9]*\).*/\1/p' KernelSU/kernel/Kbuild); base=${base:-30000}
+        off=$(sed -n 's/^VERSION_OFFSET[[:space:]]*:=[[:space:]]*\([0-9]*\).*/\1/p' KernelSU/kernel/Kbuild); off=${off:-0}
+        log "  SukiSU count(main)=$cnt -> KSU_VERSION=$((base + cnt + off))"
+        [ "$cnt" -gt 1000 ] || die "SukiSU main history looks shallow (count $cnt); version would be wrong"
       fi ;;
     resukisu)
       git clone --quiet "$RESUKISU_REPO" KernelSU

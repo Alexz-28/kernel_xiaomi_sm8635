@@ -1,21 +1,16 @@
 #!/usr/bin/env bash
-# KernelSU-Next v3.3.0 + SUSFS v2.2.0 integration (hand-authored)
+# KernelSU-Next v3.4.x + SUSFS v2.4.0 integration (hand-authored; originally v3.3.0 + v2.2.0)
 # Driver side: graft susfs CMD dispatch into KSUN's existing reboot kprobe.
 # Kernel side: apply susfs fs-side (50_) minus the conflicting setresuid hunk.
 set -euo pipefail
 
-KSUN_DIR="${1:?KSUN dir}"      # KernelSU-Next checkout (v3.3.0)
-S4K_DIR="${2:?susfs4ksu dir}"  # susfs4ksu gki-android14-6.1 (v2.2.0)
+KSUN_DIR="${1:?KSUN dir}"      # KernelSU-Next checkout (v3.4.x)
+S4K_DIR="${2:?susfs4ksu dir}"  # susfs4ksu gki-android14-6.1 (v2.4.0)
 KROOT="${3:?kernel root}"      # the peridot kernel tree
 
 P10="$S4K_DIR/kernel_patches/KernelSU/10_enable_susfs_for_ksu.patch"
 P50="$S4K_DIR/kernel_patches/50_add_susfs_in_gki-android14-6.1.patch"
-# --- 3b) KSUN v3.4.x: rename its internal ksu_handle_execveat_sucompat ---
-if grep -rqw ksu_handle_execveat_sucompat "$KSUN_DIR/kernel"; then
-  grep -rlw ksu_handle_execveat_sucompat "$KSUN_DIR/kernel" | xargs sed -i 's/\bksu_handle_execveat_sucompat\b/ksun_handle_execveat_sucompat/g'
-  ! grep -rqw ksu_handle_execveat_sucompat "$KSUN_DIR/kernel" || { echo "[!] KSUN sucompat rename failed"; exit 1; }
-  echo "  [+] renamed KSUN ksu_handle_execveat_sucompat -> ksun_handle_execveat_sucompat"
-fi
+
 echo "[*] === DRIVER SIDE (KSUN) ==="
 
 # --- 1) Kconfig: append the susfs menu (extracted verbatim from upstream 10_) ---
@@ -148,13 +143,11 @@ glue = ("\n#ifdef CONFIG_KSU_SUSFS\n"
         "}\n"
         "\n"
         "/* Vestigial weishu manual-hook shims. susfs's 50_ patch adds these inline\n"
-        " * su-hooks in fs/{stat,exec,open}.c; KSUN v3.3.0 uses kprobe hooks, so they\n"
+        " * su-hooks in fs/{stat,open}.c; KSUN uses its own syscall hooks, so they\n"
         " * are no-ops here (return 0 = 'not handled, proceed'). susfs's OWN enforcement\n"
         " * (susfs_sus_kstat_spoof_*, sus_path/mount) is separate and unaffected. */\n"
         "int ksu_handle_stat(int *dfd, void *filename, int *flags) { return 0; }\n"
         "void ksu_handle_vfs_fstat(int fd, void *kstat_size_ptr) { }\n"
-        "int ksu_handle_execveat(int *fd, void *filename_ptr, void *argv, void *envp, int *flags) { return 0; }\n"
-        "int ksu_handle_execveat_sucompat(int *fd, void *filename_ptr, void *argv, void *envp, int *flags) { return 0; }\n"
         "int ksu_handle_faccessat(int *dfd, void *filename_user, int *mode, int *flags) { return 0; }\n"
         "\n"
         "/* Inert weishu selinux-hide + init_rc symbols referenced by susfs's 50_ patch\n"
@@ -208,7 +201,10 @@ out = []
 DROP_WHOLE = ('a/kernel/reboot.c',            # calls ksu_handle_sys_reboot (kprobe handles it)
               'a/security/selinux/selinuxfs.c',# weishu selinux-hide; KSUN has its own
               'a/drivers/input/input.c',        # weishu input hook
-              'a/fs/read_write.c')              # weishu sys_read + init_rc hook
+              'a/fs/read_write.c',              # weishu sys_read + init_rc hook
+              'a/fs/exec.c')                    # susfs v2.4.0 inline su/preinit exec hook: KSUN does
+                                                #   su-compat via its own syscall hooks; the hunk only
+                                                #   gates on susfs_is_current_proc_no_su(), no susfs feature
 for chunk in re.split(r'(?=^diff --git )', src, flags=re.M):
     dropped = next((f for f in DROP_WHOLE if chunk.startswith('diff --git ' + f)), None)
     if dropped:
@@ -223,9 +219,21 @@ for chunk in re.split(r'(?=^diff --git )', src, flags=re.M):
                 continue
             kept.append(h)
         chunk = ''.join(kept)
+    # susfs v2.4.0 declares ksu_su_compat_enabled as `struct static_key_true`, but KSUN
+    # defines it as a plain `bool`. Linking that would make jump_label_init() write a
+    # static_key (entries pointer) over the bool and its neighbours at boot. KSUN already
+    # handles su-compat via its own syscall hooks, so the inline su branches in
+    # fs/{open,stat}.c must never run: compile them out and drop the bogus extern.
+    # (Line-for-line replacements, so the hunk line counts stay valid.)
+    chunk = chunk.replace('+extern struct static_key_true ksu_su_compat_enabled;',
+                          '+/* ksu_su_compat_enabled: bool in KSUN, not a static key -- not referenced */')
+    chunk = chunk.replace('static_branch_likely(&ksu_su_compat_enabled)',
+                          '0 /* KSUN: su-compat via its own syscall hooks */')
+    assert 'ksu_su_compat_enabled;' not in chunk and '&ksu_su_compat_enabled' not in chunk, \
+        "unhandled ksu_su_compat_enabled use in " + chunk.split('\n', 1)[0]
     out.append(chunk)
 open(sys.argv[2], 'w', encoding='utf-8').write(''.join(out))
-print("  [+] wrote 50_ (weishu-only hunks + setresuid hunk removed)")
+print("  [+] wrote 50_ (weishu-only hunks + setresuid hunk removed, su-compat static key neutralised)")
 PY
 
 cd "$KROOT"
